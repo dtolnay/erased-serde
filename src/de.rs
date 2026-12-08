@@ -17,17 +17,17 @@ use core::fmt;
 ///
 /// fn main() {
 ///     static JSON: &'static [u8] = br#"{"A": 65, "B": 66}"#;
-///     static CBOR: &'static [u8] = &[162, 97, 65, 24, 65, 97, 66, 24, 66];
+///     static MSGPACK: &'static [u8] = &[0x82, 0xa1, b'A', 65, 0xa1, b'B', 66];
 ///
 ///     // Construct some deserializers.
 ///     let json = &mut serde_json::Deserializer::from_slice(JSON);
-///     let cbor = &mut serde_cbor::Deserializer::from_slice(CBOR);
+///     let msgpack = &mut rmp_serde::decode::Deserializer::from_read_ref(MSGPACK);
 ///
 ///     // The values in this map are boxed trait objects, which is not possible
 ///     // with the normal serde::Deserializer because of object safety.
 ///     let mut formats: Map<&str, Box<dyn Deserializer>> = Map::new();
 ///     formats.insert("json", Box::new(<dyn Deserializer>::erase(json)));
-///     formats.insert("cbor", Box::new(<dyn Deserializer>::erase(cbor)));
+///     formats.insert("msgpack", Box::new(<dyn Deserializer>::erase(msgpack)));
 ///
 ///     // Pick a Deserializer out of the formats map.
 ///     let format = formats.get_mut("json").unwrap();
@@ -65,17 +65,17 @@ pub trait DeserializeSeed<'de> {
 ///
 /// fn main() {
 ///     static JSON: &'static [u8] = br#"{"A": 65, "B": 66}"#;
-///     static CBOR: &'static [u8] = &[162, 97, 65, 24, 65, 97, 66, 24, 66];
+///     static MSGPACK: &'static [u8] = &[0x82, 0xa1, b'A', 65, 0xa1, b'B', 66];
 ///
 ///     // Construct some deserializers.
 ///     let json = &mut serde_json::Deserializer::from_slice(JSON);
-///     let cbor = &mut serde_cbor::Deserializer::from_slice(CBOR);
+///     let msgpack = &mut rmp_serde::decode::Deserializer::from_read_ref(MSGPACK);
 ///
 ///     // The values in this map are boxed trait objects, which is not possible
 ///     // with the normal serde::Deserializer because of object safety.
 ///     let mut formats: Map<&str, Box<dyn Deserializer>> = Map::new();
 ///     formats.insert("json", Box::new(<dyn Deserializer>::erase(json)));
-///     formats.insert("cbor", Box::new(<dyn Deserializer>::erase(cbor)));
+///     formats.insert("msgpack", Box::new(<dyn Deserializer>::erase(msgpack)));
 ///
 ///     // Pick a Deserializer out of the formats map.
 ///     let format = formats.get_mut("json").unwrap();
@@ -233,17 +233,17 @@ impl<'de> dyn Deserializer<'de> {
         ///
         /// fn main() {
         ///     static JSON: &'static [u8] = br#"{"A": 65, "B": 66}"#;
-        ///     static CBOR: &'static [u8] = &[162, 97, 65, 24, 65, 97, 66, 24, 66];
+        ///     static MSGPACK: &'static [u8] = &[0x82, 0xa1, b'A', 65, 0xa1, b'B', 66];
         ///
         ///     // Construct some deserializers.
         ///     let json = &mut serde_json::Deserializer::from_slice(JSON);
-        ///     let cbor = &mut serde_cbor::Deserializer::from_slice(CBOR);
+        ///     let msgpack = &mut rmp_serde::decode::Deserializer::from_read_ref(MSGPACK);
         ///
         ///     // The values in this map are boxed trait objects, which is not possible
         ///     // with the normal serde::Deserializer because of object safety.
         ///     let mut formats: Map<&str, Box<dyn Deserializer>> = Map::new();
         ///     formats.insert("json", Box::new(<dyn Deserializer>::erase(json)));
-        ///     formats.insert("cbor", Box::new(<dyn Deserializer>::erase(cbor)));
+        ///     formats.insert("msgpack", Box::new(<dyn Deserializer>::erase(msgpack)));
         ///
         ///     // Pick a Deserializer out of the formats map.
         ///     let format = formats.get_mut("json").unwrap();
