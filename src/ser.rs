@@ -25,14 +25,14 @@ use serde::ser::{
 /// fn main() {
 ///     // Construct some serializers.
 ///     let json = &mut serde_json::Serializer::new(io::stdout());
-///     let cbor = &mut serde_cbor::Serializer::new(serde_cbor::ser::IoWrite::new(io::stdout()));
+///     let msgpack = &mut rmp_serde::encode::Serializer::new(io::stdout());
 ///
 ///     // The values in this map are boxed trait objects. Ordinarily this would not
 ///     // be possible with serde::Serializer because of object safety, but type
 ///     // erasure makes it possible with erased_serde::Serializer.
 ///     let mut formats: Map<&str, Box<dyn Serializer>> = Map::new();
 ///     formats.insert("json", Box::new(<dyn Serializer>::erase(json)));
-///     formats.insert("cbor", Box::new(<dyn Serializer>::erase(cbor)));
+///     formats.insert("msgpack", Box::new(<dyn Serializer>::erase(msgpack)));
 ///
 ///     // These are boxed trait objects as well. Same thing here - type erasure
 ///     // makes this possible.
@@ -81,14 +81,14 @@ pub trait Serialize: sealed::serialize::Sealed {
 /// fn main() {
 ///     // Construct some serializers.
 ///     let json = &mut serde_json::Serializer::new(io::stdout());
-///     let cbor = &mut serde_cbor::Serializer::new(serde_cbor::ser::IoWrite::new(io::stdout()));
+///     let msgpack = &mut rmp_serde::encode::Serializer::new(io::stdout());
 ///
 ///     // The values in this map are boxed trait objects. Ordinarily this would not
 ///     // be possible with serde::Serializer because of object safety, but type
 ///     // erasure makes it possible with erased_serde::Serializer.
 ///     let mut formats: Map<&str, Box<dyn Serializer>> = Map::new();
 ///     formats.insert("json", Box::new(<dyn Serializer>::erase(json)));
-///     formats.insert("cbor", Box::new(<dyn Serializer>::erase(cbor)));
+///     formats.insert("msgpack", Box::new(<dyn Serializer>::erase(msgpack)));
 ///
 ///     // These are boxed trait objects as well. Same thing here - type erasure
 ///     // makes this possible.
@@ -195,14 +195,14 @@ impl dyn Serializer {
         /// fn main() {
         ///     // Construct some serializers.
         ///     let json = &mut serde_json::Serializer::new(io::stdout());
-        ///     let cbor = &mut serde_cbor::Serializer::new(serde_cbor::ser::IoWrite::new(io::stdout()));
+        ///     let msgpack = &mut rmp_serde::encode::Serializer::new(io::stdout());
         ///
         ///     // The values in this map are boxed trait objects. Ordinarily this would not
         ///     // be possible with serde::Serializer because of object safety, but type
         ///     // erasure makes it possible with erased_serde::Serializer.
         ///     let mut formats: Map<&str, Box<dyn Serializer>> = Map::new();
         ///     formats.insert("json", Box::new(<dyn Serializer>::erase(json)));
-        ///     formats.insert("cbor", Box::new(<dyn Serializer>::erase(cbor)));
+        ///     formats.insert("msgpack", Box::new(<dyn Serializer>::erase(msgpack)));
         ///
         ///     // These are boxed trait objects as well. Same thing here - type erasure
         ///     // makes this possible.
