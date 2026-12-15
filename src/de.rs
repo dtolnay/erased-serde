@@ -416,158 +416,108 @@ where
     }
 }
 
+macro_rules! deserialize {
+    ($self:ident, $erased_method:ident, $method:ident($($arg:expr),*)) => {
+        match $self.take_erased() {
+            Ok(erased) => erased.$erased_method($($arg),*),
+            Err(deserializer) => deserializer.$method($($arg),*).map_err(erase),
+        }
+    };
+}
+
 impl<'de, T> Deserializer<'de> for erase::Deserializer<T>
 where
     T: serde::Deserializer<'de>,
 {
     fn erased_deserialize_any(&mut self, visitor: &mut dyn Visitor<'de>) -> Result<Out, Error> {
-        match self.take_erased() {
-            Ok(erased) => erased.erased_deserialize_any(visitor),
-            Err(deserializer) => deserializer.deserialize_any(visitor).map_err(erase),
-        }
+        deserialize!(self, erased_deserialize_any, deserialize_any(visitor))
     }
 
     fn erased_deserialize_bool(&mut self, visitor: &mut dyn Visitor<'de>) -> Result<Out, Error> {
-        match self.take_erased() {
-            Ok(erased) => erased.erased_deserialize_bool(visitor),
-            Err(deserializer) => deserializer.deserialize_bool(visitor).map_err(erase),
-        }
+        deserialize!(self, erased_deserialize_bool, deserialize_bool(visitor))
     }
 
     fn erased_deserialize_i8(&mut self, visitor: &mut dyn Visitor<'de>) -> Result<Out, Error> {
-        match self.take_erased() {
-            Ok(erased) => erased.erased_deserialize_i8(visitor),
-            Err(deserializer) => deserializer.deserialize_i8(visitor).map_err(erase),
-        }
+        deserialize!(self, erased_deserialize_i8, deserialize_i8(visitor))
     }
 
     fn erased_deserialize_i16(&mut self, visitor: &mut dyn Visitor<'de>) -> Result<Out, Error> {
-        match self.take_erased() {
-            Ok(erased) => erased.erased_deserialize_i16(visitor),
-            Err(deserializer) => deserializer.deserialize_i16(visitor).map_err(erase),
-        }
+        deserialize!(self, erased_deserialize_i16, deserialize_i16(visitor))
     }
 
     fn erased_deserialize_i32(&mut self, visitor: &mut dyn Visitor<'de>) -> Result<Out, Error> {
-        match self.take_erased() {
-            Ok(erased) => erased.erased_deserialize_i32(visitor),
-            Err(deserializer) => deserializer.deserialize_i32(visitor).map_err(erase),
-        }
+        deserialize!(self, erased_deserialize_i32, deserialize_i32(visitor))
     }
 
     fn erased_deserialize_i64(&mut self, visitor: &mut dyn Visitor<'de>) -> Result<Out, Error> {
-        match self.take_erased() {
-            Ok(erased) => erased.erased_deserialize_i64(visitor),
-            Err(deserializer) => deserializer.deserialize_i64(visitor).map_err(erase),
-        }
+        deserialize!(self, erased_deserialize_i64, deserialize_i64(visitor))
     }
 
     fn erased_deserialize_i128(&mut self, visitor: &mut dyn Visitor<'de>) -> Result<Out, Error> {
-        match self.take_erased() {
-            Ok(erased) => erased.erased_deserialize_i128(visitor),
-            Err(deserializer) => deserializer.deserialize_i128(visitor).map_err(erase),
-        }
+        deserialize!(self, erased_deserialize_i128, deserialize_i128(visitor))
     }
 
     fn erased_deserialize_u8(&mut self, visitor: &mut dyn Visitor<'de>) -> Result<Out, Error> {
-        match self.take_erased() {
-            Ok(erased) => erased.erased_deserialize_u8(visitor),
-            Err(deserializer) => deserializer.deserialize_u8(visitor).map_err(erase),
-        }
+        deserialize!(self, erased_deserialize_u8, deserialize_u8(visitor))
     }
 
     fn erased_deserialize_u16(&mut self, visitor: &mut dyn Visitor<'de>) -> Result<Out, Error> {
-        match self.take_erased() {
-            Ok(erased) => erased.erased_deserialize_u16(visitor),
-            Err(deserializer) => deserializer.deserialize_u16(visitor).map_err(erase),
-        }
+        deserialize!(self, erased_deserialize_u16, deserialize_u16(visitor))
     }
 
     fn erased_deserialize_u32(&mut self, visitor: &mut dyn Visitor<'de>) -> Result<Out, Error> {
-        match self.take_erased() {
-            Ok(erased) => erased.erased_deserialize_u32(visitor),
-            Err(deserializer) => deserializer.deserialize_u32(visitor).map_err(erase),
-        }
+        deserialize!(self, erased_deserialize_u32, deserialize_u32(visitor))
     }
 
     fn erased_deserialize_u64(&mut self, visitor: &mut dyn Visitor<'de>) -> Result<Out, Error> {
-        match self.take_erased() {
-            Ok(erased) => erased.erased_deserialize_u64(visitor),
-            Err(deserializer) => deserializer.deserialize_u64(visitor).map_err(erase),
-        }
+        deserialize!(self, erased_deserialize_u64, deserialize_u64(visitor))
     }
 
     fn erased_deserialize_u128(&mut self, visitor: &mut dyn Visitor<'de>) -> Result<Out, Error> {
-        match self.take_erased() {
-            Ok(erased) => erased.erased_deserialize_u128(visitor),
-            Err(deserializer) => deserializer.deserialize_u128(visitor).map_err(erase),
-        }
+        deserialize!(self, erased_deserialize_u128, deserialize_u128(visitor))
     }
 
     fn erased_deserialize_f32(&mut self, visitor: &mut dyn Visitor<'de>) -> Result<Out, Error> {
-        match self.take_erased() {
-            Ok(erased) => erased.erased_deserialize_f32(visitor),
-            Err(deserializer) => deserializer.deserialize_f32(visitor).map_err(erase),
-        }
+        deserialize!(self, erased_deserialize_f32, deserialize_f32(visitor))
     }
 
     fn erased_deserialize_f64(&mut self, visitor: &mut dyn Visitor<'de>) -> Result<Out, Error> {
-        match self.take_erased() {
-            Ok(erased) => erased.erased_deserialize_f64(visitor),
-            Err(deserializer) => deserializer.deserialize_f64(visitor).map_err(erase),
-        }
+        deserialize!(self, erased_deserialize_f64, deserialize_f64(visitor))
     }
 
     fn erased_deserialize_char(&mut self, visitor: &mut dyn Visitor<'de>) -> Result<Out, Error> {
-        match self.take_erased() {
-            Ok(erased) => erased.erased_deserialize_char(visitor),
-            Err(deserializer) => deserializer.deserialize_char(visitor).map_err(erase),
-        }
+        deserialize!(self, erased_deserialize_char, deserialize_char(visitor))
     }
 
     fn erased_deserialize_str(&mut self, visitor: &mut dyn Visitor<'de>) -> Result<Out, Error> {
-        match self.take_erased() {
-            Ok(erased) => erased.erased_deserialize_str(visitor),
-            Err(deserializer) => deserializer.deserialize_str(visitor).map_err(erase),
-        }
+        deserialize!(self, erased_deserialize_str, deserialize_str(visitor))
     }
 
     fn erased_deserialize_string(&mut self, visitor: &mut dyn Visitor<'de>) -> Result<Out, Error> {
-        match self.take_erased() {
-            Ok(erased) => erased.erased_deserialize_string(visitor),
-            Err(deserializer) => deserializer.deserialize_string(visitor).map_err(erase),
-        }
+        deserialize!(self, erased_deserialize_string, deserialize_string(visitor))
     }
 
     fn erased_deserialize_bytes(&mut self, visitor: &mut dyn Visitor<'de>) -> Result<Out, Error> {
-        match self.take_erased() {
-            Ok(erased) => erased.erased_deserialize_bytes(visitor),
-            Err(deserializer) => deserializer.deserialize_bytes(visitor).map_err(erase),
-        }
+        deserialize!(self, erased_deserialize_bytes, deserialize_bytes(visitor))
     }
 
     fn erased_deserialize_byte_buf(
         &mut self,
         visitor: &mut dyn Visitor<'de>,
     ) -> Result<Out, Error> {
-        match self.take_erased() {
-            Ok(erased) => erased.erased_deserialize_byte_buf(visitor),
-            Err(deserializer) => deserializer.deserialize_byte_buf(visitor).map_err(erase),
-        }
+        deserialize!(
+            self,
+            erased_deserialize_byte_buf,
+            deserialize_byte_buf(visitor)
+        )
     }
 
     fn erased_deserialize_option(&mut self, visitor: &mut dyn Visitor<'de>) -> Result<Out, Error> {
-        match self.take_erased() {
-            Ok(erased) => erased.erased_deserialize_option(visitor),
-            Err(deserializer) => deserializer.deserialize_option(visitor).map_err(erase),
-        }
+        deserialize!(self, erased_deserialize_option, deserialize_option(visitor))
     }
 
     fn erased_deserialize_unit(&mut self, visitor: &mut dyn Visitor<'de>) -> Result<Out, Error> {
-        match self.take_erased() {
-            Ok(erased) => erased.erased_deserialize_unit(visitor),
-            Err(deserializer) => deserializer.deserialize_unit(visitor).map_err(erase),
-        }
+        deserialize!(self, erased_deserialize_unit, deserialize_unit(visitor))
     }
 
     fn erased_deserialize_unit_struct(
@@ -575,12 +525,11 @@ where
         name: &'static str,
         visitor: &mut dyn Visitor<'de>,
     ) -> Result<Out, Error> {
-        match self.take_erased() {
-            Ok(erased) => erased.erased_deserialize_unit_struct(name, visitor),
-            Err(deserializer) => deserializer
-                .deserialize_unit_struct(name, visitor)
-                .map_err(erase),
-        }
+        deserialize!(
+            self,
+            erased_deserialize_unit_struct,
+            deserialize_unit_struct(name, visitor)
+        )
     }
 
     fn erased_deserialize_newtype_struct(
@@ -588,19 +537,15 @@ where
         name: &'static str,
         visitor: &mut dyn Visitor<'de>,
     ) -> Result<Out, Error> {
-        match self.take_erased() {
-            Ok(erased) => erased.erased_deserialize_newtype_struct(name, visitor),
-            Err(deserializer) => deserializer
-                .deserialize_newtype_struct(name, visitor)
-                .map_err(erase),
-        }
+        deserialize!(
+            self,
+            erased_deserialize_newtype_struct,
+            deserialize_newtype_struct(name, visitor)
+        )
     }
 
     fn erased_deserialize_seq(&mut self, visitor: &mut dyn Visitor<'de>) -> Result<Out, Error> {
-        match self.take_erased() {
-            Ok(erased) => erased.erased_deserialize_seq(visitor),
-            Err(deserializer) => deserializer.deserialize_seq(visitor).map_err(erase),
-        }
+        deserialize!(self, erased_deserialize_seq, deserialize_seq(visitor))
     }
 
     fn erased_deserialize_tuple(
@@ -608,10 +553,11 @@ where
         len: usize,
         visitor: &mut dyn Visitor<'de>,
     ) -> Result<Out, Error> {
-        match self.take_erased() {
-            Ok(erased) => erased.erased_deserialize_tuple(len, visitor),
-            Err(deserializer) => deserializer.deserialize_tuple(len, visitor).map_err(erase),
-        }
+        deserialize!(
+            self,
+            erased_deserialize_tuple,
+            deserialize_tuple(len, visitor)
+        )
     }
 
     fn erased_deserialize_tuple_struct(
@@ -620,19 +566,15 @@ where
         len: usize,
         visitor: &mut dyn Visitor<'de>,
     ) -> Result<Out, Error> {
-        match self.take_erased() {
-            Ok(erased) => erased.erased_deserialize_tuple_struct(name, len, visitor),
-            Err(deserializer) => deserializer
-                .deserialize_tuple_struct(name, len, visitor)
-                .map_err(erase),
-        }
+        deserialize!(
+            self,
+            erased_deserialize_tuple_struct,
+            deserialize_tuple_struct(name, len, visitor)
+        )
     }
 
     fn erased_deserialize_map(&mut self, visitor: &mut dyn Visitor<'de>) -> Result<Out, Error> {
-        match self.take_erased() {
-            Ok(erased) => erased.erased_deserialize_map(visitor),
-            Err(deserializer) => deserializer.deserialize_map(visitor).map_err(erase),
-        }
+        deserialize!(self, erased_deserialize_map, deserialize_map(visitor))
     }
 
     fn erased_deserialize_struct(
@@ -641,22 +583,22 @@ where
         fields: &'static [&'static str],
         visitor: &mut dyn Visitor<'de>,
     ) -> Result<Out, Error> {
-        match self.take_erased() {
-            Ok(erased) => erased.erased_deserialize_struct(name, fields, visitor),
-            Err(deserializer) => deserializer
-                .deserialize_struct(name, fields, visitor)
-                .map_err(erase),
-        }
+        deserialize!(
+            self,
+            erased_deserialize_struct,
+            deserialize_struct(name, fields, visitor)
+        )
     }
 
     fn erased_deserialize_identifier(
         &mut self,
         visitor: &mut dyn Visitor<'de>,
     ) -> Result<Out, Error> {
-        match self.take_erased() {
-            Ok(erased) => erased.erased_deserialize_identifier(visitor),
-            Err(deserializer) => deserializer.deserialize_identifier(visitor).map_err(erase),
-        }
+        deserialize!(
+            self,
+            erased_deserialize_identifier,
+            deserialize_identifier(visitor)
+        )
     }
 
     fn erased_deserialize_enum(
@@ -665,22 +607,22 @@ where
         variants: &'static [&'static str],
         visitor: &mut dyn Visitor<'de>,
     ) -> Result<Out, Error> {
-        match self.take_erased() {
-            Ok(erased) => erased.erased_deserialize_enum(name, variants, visitor),
-            Err(deserializer) => deserializer
-                .deserialize_enum(name, variants, visitor)
-                .map_err(erase),
-        }
+        deserialize!(
+            self,
+            erased_deserialize_enum,
+            deserialize_enum(name, variants, visitor)
+        )
     }
 
     fn erased_deserialize_ignored_any(
         &mut self,
         visitor: &mut dyn Visitor<'de>,
     ) -> Result<Out, Error> {
-        match self.take_erased() {
-            Ok(erased) => erased.erased_deserialize_ignored_any(visitor),
-            Err(deserializer) => deserializer.deserialize_ignored_any(visitor).map_err(erase),
-        }
+        deserialize!(
+            self,
+            erased_deserialize_ignored_any,
+            deserialize_ignored_any(visitor)
+        )
     }
 
     fn erased_is_human_readable(&self) -> bool {
