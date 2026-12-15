@@ -1,4 +1,5 @@
 use self::ErrorImpl::ShortCircuit;
+use crate::any::Any;
 use crate::error::Error;
 use crate::sealed;
 use alloc::boxed::Box;
@@ -684,6 +685,19 @@ where
     T: ?Sized + Serialize,
     S: serde::Serializer,
 {
+    // If a serializer is already wrapped, don't re-wrap it.
+    if typeid::of::<S>() == typeid::of::<MakeSerializer<&mut dyn Serializer>>() {
+        // Safety: S is MakeSerializer<&mut dyn Serializer> up to lifetimes, and
+        // the trait object is not used after this call returns, which the
+        // lifetimes of S outlive.
+        let MakeSerializer(erased) =
+            unsafe { Any::new(serializer).take::<MakeSerializer<&mut dyn Serializer>>() };
+        let result = value.do_erased_serialize(erased);
+        // Safety: the Ok and Error types of that serializer are those of
+        // `result`, and neither has a lifetime.
+        return unsafe { Any::new(result).take::<Result<S::Ok, S::Error>>() };
+    }
+
     let mut erased = erase::Serializer::new(serializer);
     match value.do_erased_serialize(&mut erased) {
         Ok(()) | Err(ShortCircuit) => {}
