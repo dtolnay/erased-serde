@@ -153,7 +153,11 @@ impl serde::de::Error for Error {
 }
 
 impl Error {
-    fn as_serde_de_error<E: serde::de::Error>(&self) -> E {
+    pub fn from_serde_de_error<E: serde::de::Error>(e: E) -> Self {
+        erase_de(e)
+    }
+
+    pub fn as_serde_de_error<E: serde::de::Error>(&self) -> E {
         match self.imp.as_ref() {
             ErrorImpl::Custom(msg) => E::custom(msg),
             ErrorImpl::InvalidType {
