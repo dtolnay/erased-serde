@@ -159,39 +159,42 @@ pub trait Deserializer<'de>: Sealed {
 
 pub trait Visitor<'de> {
     fn erased_expecting(&self, formatter: &mut fmt::Formatter) -> fmt::Result;
-    fn erased_visit_bool(&mut self, v: bool) -> Result<Out, Error>;
-    fn erased_visit_i8(&mut self, v: i8) -> Result<Out, Error>;
-    fn erased_visit_i16(&mut self, v: i16) -> Result<Out, Error>;
-    fn erased_visit_i32(&mut self, v: i32) -> Result<Out, Error>;
-    fn erased_visit_i64(&mut self, v: i64) -> Result<Out, Error>;
-    fn erased_visit_i128(&mut self, v: i128) -> Result<Out, Error>;
-    fn erased_visit_u8(&mut self, v: u8) -> Result<Out, Error>;
-    fn erased_visit_u16(&mut self, v: u16) -> Result<Out, Error>;
-    fn erased_visit_u32(&mut self, v: u32) -> Result<Out, Error>;
-    fn erased_visit_u64(&mut self, v: u64) -> Result<Out, Error>;
-    fn erased_visit_u128(&mut self, v: u128) -> Result<Out, Error>;
-    fn erased_visit_f32(&mut self, v: f32) -> Result<Out, Error>;
-    fn erased_visit_f64(&mut self, v: f64) -> Result<Out, Error>;
-    fn erased_visit_char(&mut self, v: char) -> Result<Out, Error>;
-    fn erased_visit_str(&mut self, v: &str) -> Result<Out, Error>;
-    fn erased_visit_borrowed_str(&mut self, v: &'de str) -> Result<Out, Error>;
+    fn erased_visit(&mut self, visit: Visit<'_, 'de>) -> Result<Out, Error>;
+}
+
+/// The method of Serde's `Visitor` to call, with its argument. An erased visitor
+/// has one method taking this rather than one for each, since every method of a
+/// trait object is compiled for every type erased, called or not.
+pub enum Visit<'a, 'de> {
+    Bool(bool),
+    I8(i8),
+    I16(i16),
+    I32(i32),
+    I64(i64),
+    I128(i128),
+    U8(u8),
+    U16(u16),
+    U32(u32),
+    U64(u64),
+    U128(u128),
+    F32(f32),
+    F64(f64),
+    Char(char),
+    Str(&'a str),
+    BorrowedStr(&'de str),
     #[cfg(feature = "alloc")]
-    fn erased_visit_string(&mut self, v: String) -> Result<Out, Error>;
-    fn erased_visit_bytes(&mut self, v: &[u8]) -> Result<Out, Error>;
-    fn erased_visit_borrowed_bytes(&mut self, v: &'de [u8]) -> Result<Out, Error>;
+    String(String),
+    Bytes(&'a [u8]),
+    BorrowedBytes(&'de [u8]),
     #[cfg(feature = "alloc")]
-    fn erased_visit_byte_buf(&mut self, v: Vec<u8>) -> Result<Out, Error>;
-    fn erased_visit_none(&mut self) -> Result<Out, Error>;
-    fn erased_visit_some(&mut self, deserializer: &mut dyn Deserializer<'de>)
-        -> Result<Out, Error>;
-    fn erased_visit_unit(&mut self) -> Result<Out, Error>;
-    fn erased_visit_newtype_struct(
-        &mut self,
-        deserializer: &mut dyn Deserializer<'de>,
-    ) -> Result<Out, Error>;
-    fn erased_visit_seq(&mut self, seq: &mut dyn SeqAccess<'de>) -> Result<Out, Error>;
-    fn erased_visit_map(&mut self, map: &mut dyn MapAccess<'de>) -> Result<Out, Error>;
-    fn erased_visit_enum(&mut self, data: &mut dyn EnumAccess<'de>) -> Result<Out, Error>;
+    ByteBuf(Vec<u8>),
+    None,
+    Some(&'a mut dyn Deserializer<'de>),
+    Unit,
+    NewtypeStruct(&'a mut dyn Deserializer<'de>),
+    Seq(&'a mut dyn SeqAccess<'de>),
+    Map(&'a mut dyn MapAccess<'de>),
+    Enum(&'a mut dyn EnumAccess<'de>),
 }
 
 pub trait SeqAccess<'de> {
@@ -640,124 +643,40 @@ where
         self.as_ref().expecting(formatter)
     }
 
-    fn erased_visit_bool(&mut self, v: bool) -> Result<Out, Error> {
-        unsafe { self.take().visit_bool(v).unsafe_map(Out::new) }
-    }
-
-    fn erased_visit_i8(&mut self, v: i8) -> Result<Out, Error> {
-        unsafe { self.take().visit_i8(v).unsafe_map(Out::new) }
-    }
-
-    fn erased_visit_i16(&mut self, v: i16) -> Result<Out, Error> {
-        unsafe { self.take().visit_i16(v).unsafe_map(Out::new) }
-    }
-
-    fn erased_visit_i32(&mut self, v: i32) -> Result<Out, Error> {
-        unsafe { self.take().visit_i32(v).unsafe_map(Out::new) }
-    }
-
-    fn erased_visit_i64(&mut self, v: i64) -> Result<Out, Error> {
-        unsafe { self.take().visit_i64(v).unsafe_map(Out::new) }
-    }
-
-    fn erased_visit_i128(&mut self, v: i128) -> Result<Out, Error> {
-        unsafe { self.take().visit_i128(v).unsafe_map(Out::new) }
-    }
-
-    fn erased_visit_u8(&mut self, v: u8) -> Result<Out, Error> {
-        unsafe { self.take().visit_u8(v).unsafe_map(Out::new) }
-    }
-
-    fn erased_visit_u16(&mut self, v: u16) -> Result<Out, Error> {
-        unsafe { self.take().visit_u16(v).unsafe_map(Out::new) }
-    }
-
-    fn erased_visit_u32(&mut self, v: u32) -> Result<Out, Error> {
-        unsafe { self.take().visit_u32(v).unsafe_map(Out::new) }
-    }
-
-    fn erased_visit_u64(&mut self, v: u64) -> Result<Out, Error> {
-        unsafe { self.take().visit_u64(v).unsafe_map(Out::new) }
-    }
-
-    fn erased_visit_u128(&mut self, v: u128) -> Result<Out, Error> {
-        unsafe { self.take().visit_u128(v).unsafe_map(Out::new) }
-    }
-
-    fn erased_visit_f32(&mut self, v: f32) -> Result<Out, Error> {
-        unsafe { self.take().visit_f32(v).unsafe_map(Out::new) }
-    }
-
-    fn erased_visit_f64(&mut self, v: f64) -> Result<Out, Error> {
-        unsafe { self.take().visit_f64(v).unsafe_map(Out::new) }
-    }
-
-    fn erased_visit_char(&mut self, v: char) -> Result<Out, Error> {
-        unsafe { self.take().visit_char(v).unsafe_map(Out::new) }
-    }
-
-    fn erased_visit_str(&mut self, v: &str) -> Result<Out, Error> {
-        unsafe { self.take().visit_str(v).unsafe_map(Out::new) }
-    }
-
-    fn erased_visit_borrowed_str(&mut self, v: &'de str) -> Result<Out, Error> {
-        unsafe { self.take().visit_borrowed_str(v).unsafe_map(Out::new) }
-    }
-
-    #[cfg(feature = "alloc")]
-    fn erased_visit_string(&mut self, v: String) -> Result<Out, Error> {
-        unsafe { self.take().visit_string(v).unsafe_map(Out::new) }
-    }
-
-    fn erased_visit_bytes(&mut self, v: &[u8]) -> Result<Out, Error> {
-        unsafe { self.take().visit_bytes(v).unsafe_map(Out::new) }
-    }
-
-    fn erased_visit_borrowed_bytes(&mut self, v: &'de [u8]) -> Result<Out, Error> {
-        unsafe { self.take().visit_borrowed_bytes(v).unsafe_map(Out::new) }
-    }
-
-    #[cfg(feature = "alloc")]
-    fn erased_visit_byte_buf(&mut self, v: Vec<u8>) -> Result<Out, Error> {
-        unsafe { self.take().visit_byte_buf(v).unsafe_map(Out::new) }
-    }
-
-    fn erased_visit_none(&mut self) -> Result<Out, Error> {
-        unsafe { self.take().visit_none().unsafe_map(Out::new) }
-    }
-
-    fn erased_visit_some(
-        &mut self,
-        deserializer: &mut dyn Deserializer<'de>,
-    ) -> Result<Out, Error> {
-        unsafe { self.take().visit_some(deserializer).unsafe_map(Out::new) }
-    }
-
-    fn erased_visit_unit(&mut self) -> Result<Out, Error> {
-        unsafe { self.take().visit_unit().unsafe_map(Out::new) }
-    }
-
-    fn erased_visit_newtype_struct(
-        &mut self,
-        deserializer: &mut dyn Deserializer<'de>,
-    ) -> Result<Out, Error> {
-        unsafe {
-            self.take()
-                .visit_newtype_struct(deserializer)
-                .unsafe_map(Out::new)
-        }
-    }
-
-    fn erased_visit_seq(&mut self, seq: &mut dyn SeqAccess<'de>) -> Result<Out, Error> {
-        unsafe { self.take().visit_seq(seq).unsafe_map(Out::new) }
-    }
-
-    fn erased_visit_map(&mut self, map: &mut dyn MapAccess<'de>) -> Result<Out, Error> {
-        unsafe { self.take().visit_map(map).unsafe_map(Out::new) }
-    }
-
-    fn erased_visit_enum(&mut self, data: &mut dyn EnumAccess<'de>) -> Result<Out, Error> {
-        unsafe { self.take().visit_enum(data).unsafe_map(Out::new) }
+    fn erased_visit(&mut self, visit: Visit<'_, 'de>) -> Result<Out, Error> {
+        let visitor = self.take();
+        let result = match visit {
+            Visit::Bool(v) => visitor.visit_bool(v),
+            Visit::I8(v) => visitor.visit_i8(v),
+            Visit::I16(v) => visitor.visit_i16(v),
+            Visit::I32(v) => visitor.visit_i32(v),
+            Visit::I64(v) => visitor.visit_i64(v),
+            Visit::I128(v) => visitor.visit_i128(v),
+            Visit::U8(v) => visitor.visit_u8(v),
+            Visit::U16(v) => visitor.visit_u16(v),
+            Visit::U32(v) => visitor.visit_u32(v),
+            Visit::U64(v) => visitor.visit_u64(v),
+            Visit::U128(v) => visitor.visit_u128(v),
+            Visit::F32(v) => visitor.visit_f32(v),
+            Visit::F64(v) => visitor.visit_f64(v),
+            Visit::Char(v) => visitor.visit_char(v),
+            Visit::Str(v) => visitor.visit_str(v),
+            Visit::BorrowedStr(v) => visitor.visit_borrowed_str(v),
+            #[cfg(feature = "alloc")]
+            Visit::String(v) => visitor.visit_string(v),
+            Visit::Bytes(v) => visitor.visit_bytes(v),
+            Visit::BorrowedBytes(v) => visitor.visit_borrowed_bytes(v),
+            #[cfg(feature = "alloc")]
+            Visit::ByteBuf(v) => visitor.visit_byte_buf(v),
+            Visit::None => visitor.visit_none(),
+            Visit::Some(v) => visitor.visit_some(v),
+            Visit::Unit => visitor.visit_unit(),
+            Visit::NewtypeStruct(v) => visitor.visit_newtype_struct(v),
+            Visit::Seq(v) => visitor.visit_seq(v),
+            Visit::Map(v) => visitor.visit_map(v),
+            Visit::Enum(v) => visitor.visit_enum(v),
+        };
+        unsafe { result.unsafe_map(Out::new) }
     }
 }
 
@@ -1178,112 +1097,112 @@ impl<'de> serde::de::Visitor<'de> for &mut (dyn Visitor<'de> + '_) {
     where
         E: serde::de::Error,
     {
-        self.erased_visit_bool(v).map_err(unerase)
+        self.erased_visit(Visit::Bool(v)).map_err(unerase)
     }
 
     fn visit_i8<E>(self, v: i8) -> Result<Out, E>
     where
         E: serde::de::Error,
     {
-        self.erased_visit_i8(v).map_err(unerase)
+        self.erased_visit(Visit::I8(v)).map_err(unerase)
     }
 
     fn visit_i16<E>(self, v: i16) -> Result<Out, E>
     where
         E: serde::de::Error,
     {
-        self.erased_visit_i16(v).map_err(unerase)
+        self.erased_visit(Visit::I16(v)).map_err(unerase)
     }
 
     fn visit_i32<E>(self, v: i32) -> Result<Out, E>
     where
         E: serde::de::Error,
     {
-        self.erased_visit_i32(v).map_err(unerase)
+        self.erased_visit(Visit::I32(v)).map_err(unerase)
     }
 
     fn visit_i64<E>(self, v: i64) -> Result<Out, E>
     where
         E: serde::de::Error,
     {
-        self.erased_visit_i64(v).map_err(unerase)
+        self.erased_visit(Visit::I64(v)).map_err(unerase)
     }
 
     fn visit_i128<E>(self, v: i128) -> Result<Out, E>
     where
         E: serde::de::Error,
     {
-        self.erased_visit_i128(v).map_err(unerase)
+        self.erased_visit(Visit::I128(v)).map_err(unerase)
     }
 
     fn visit_u8<E>(self, v: u8) -> Result<Out, E>
     where
         E: serde::de::Error,
     {
-        self.erased_visit_u8(v).map_err(unerase)
+        self.erased_visit(Visit::U8(v)).map_err(unerase)
     }
 
     fn visit_u16<E>(self, v: u16) -> Result<Out, E>
     where
         E: serde::de::Error,
     {
-        self.erased_visit_u16(v).map_err(unerase)
+        self.erased_visit(Visit::U16(v)).map_err(unerase)
     }
 
     fn visit_u32<E>(self, v: u32) -> Result<Out, E>
     where
         E: serde::de::Error,
     {
-        self.erased_visit_u32(v).map_err(unerase)
+        self.erased_visit(Visit::U32(v)).map_err(unerase)
     }
 
     fn visit_u64<E>(self, v: u64) -> Result<Out, E>
     where
         E: serde::de::Error,
     {
-        self.erased_visit_u64(v).map_err(unerase)
+        self.erased_visit(Visit::U64(v)).map_err(unerase)
     }
 
     fn visit_u128<E>(self, v: u128) -> Result<Out, E>
     where
         E: serde::de::Error,
     {
-        self.erased_visit_u128(v).map_err(unerase)
+        self.erased_visit(Visit::U128(v)).map_err(unerase)
     }
 
     fn visit_f32<E>(self, v: f32) -> Result<Out, E>
     where
         E: serde::de::Error,
     {
-        self.erased_visit_f32(v).map_err(unerase)
+        self.erased_visit(Visit::F32(v)).map_err(unerase)
     }
 
     fn visit_f64<E>(self, v: f64) -> Result<Out, E>
     where
         E: serde::de::Error,
     {
-        self.erased_visit_f64(v).map_err(unerase)
+        self.erased_visit(Visit::F64(v)).map_err(unerase)
     }
 
     fn visit_char<E>(self, v: char) -> Result<Out, E>
     where
         E: serde::de::Error,
     {
-        self.erased_visit_char(v).map_err(unerase)
+        self.erased_visit(Visit::Char(v)).map_err(unerase)
     }
 
     fn visit_str<E>(self, v: &str) -> Result<Out, E>
     where
         E: serde::de::Error,
     {
-        self.erased_visit_str(v).map_err(unerase)
+        self.erased_visit(Visit::Str(v)).map_err(unerase)
     }
 
     fn visit_borrowed_str<E>(self, v: &'de str) -> Result<Out, E>
     where
         E: serde::de::Error,
     {
-        self.erased_visit_borrowed_str(v).map_err(unerase)
+        self.erased_visit(Visit::BorrowedStr(v)).map_err(unerase)
     }
 
     #[cfg(feature = "alloc")]
@@ -1291,21 +1210,21 @@ impl<'de> serde::de::Visitor<'de> for &mut (dyn Visitor<'de> + '_) {
     where
         E: serde::de::Error,
     {
-        self.erased_visit_string(v).map_err(unerase)
+        self.erased_visit(Visit::String(v)).map_err(unerase)
     }
 
     fn visit_bytes<E>(self, v: &[u8]) -> Result<Out, E>
     where
         E: serde::de::Error,
     {
-        self.erased_visit_bytes(v).map_err(unerase)
+        self.erased_visit(Visit::Bytes(v)).map_err(unerase)
     }
 
     fn visit_borrowed_bytes<E>(self, v: &'de [u8]) -> Result<Out, E>
     where
         E: serde::de::Error,
     {
-        self.erased_visit_borrowed_bytes(v).map_err(unerase)
+        self.erased_visit(Visit::BorrowedBytes(v)).map_err(unerase)
     }
 
     #[cfg(feature = "alloc")]
@@ -1313,14 +1232,14 @@ impl<'de> serde::de::Visitor<'de> for &mut (dyn Visitor<'de> + '_) {
     where
         E: serde::de::Error,
     {
-        self.erased_visit_byte_buf(v).map_err(unerase)
+        self.erased_visit(Visit::ByteBuf(v)).map_err(unerase)
     }
 
     fn visit_none<E>(self) -> Result<Out, E>
     where
         E: serde::de::Error,
     {
-        self.erased_visit_none().map_err(unerase)
+        self.erased_visit(Visit::None).map_err(unerase)
     }
 
     fn visit_some<D>(self, deserializer: D) -> Result<Out, D::Error>
@@ -1328,14 +1247,14 @@ impl<'de> serde::de::Visitor<'de> for &mut (dyn Visitor<'de> + '_) {
         D: serde::Deserializer<'de>,
     {
         let mut erased = erase::Deserializer::new(deserializer);
-        self.erased_visit_some(&mut erased).map_err(unerase)
+        self.erased_visit(Visit::Some(&mut erased)).map_err(unerase)
     }
 
     fn visit_unit<E>(self) -> Result<Out, E>
     where
         E: serde::de::Error,
     {
-        self.erased_visit_unit().map_err(unerase)
+        self.erased_visit(Visit::Unit).map_err(unerase)
     }
 
     fn visit_newtype_struct<D>(self, deserializer: D) -> Result<Out, D::Error>
@@ -1343,7 +1262,7 @@ impl<'de> serde::de::Visitor<'de> for &mut (dyn Visitor<'de> + '_) {
         D: serde::Deserializer<'de>,
     {
         let mut erased = erase::Deserializer::new(deserializer);
-        self.erased_visit_newtype_struct(&mut erased)
+        self.erased_visit(Visit::NewtypeStruct(&mut erased))
             .map_err(unerase)
     }
 
@@ -1352,7 +1271,7 @@ impl<'de> serde::de::Visitor<'de> for &mut (dyn Visitor<'de> + '_) {
         V: serde::de::SeqAccess<'de>,
     {
         let mut erased = erase::SeqAccess::new(seq);
-        self.erased_visit_seq(&mut erased).map_err(unerase)
+        self.erased_visit(Visit::Seq(&mut erased)).map_err(unerase)
     }
 
     fn visit_map<V>(self, map: V) -> Result<Out, V::Error>
@@ -1360,7 +1279,7 @@ impl<'de> serde::de::Visitor<'de> for &mut (dyn Visitor<'de> + '_) {
         V: serde::de::MapAccess<'de>,
     {
         let mut erased = erase::MapAccess::new(map);
-        self.erased_visit_map(&mut erased).map_err(unerase)
+        self.erased_visit(Visit::Map(&mut erased)).map_err(unerase)
     }
 
     fn visit_enum<V>(self, data: V) -> Result<Out, V::Error>
@@ -1368,7 +1287,7 @@ impl<'de> serde::de::Visitor<'de> for &mut (dyn Visitor<'de> + '_) {
         V: serde::de::EnumAccess<'de>,
     {
         let mut erased = erase::EnumAccess::new(data);
-        self.erased_visit_enum(&mut erased).map_err(unerase)
+        self.erased_visit(Visit::Enum(&mut erased)).map_err(unerase)
     }
 }
 
